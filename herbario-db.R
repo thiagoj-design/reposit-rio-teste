@@ -1,16 +1,9 @@
-# ==============================================================================
+
 # atualizar_wcvp.R
 #
-# Prepara a base local de nomes do Kew (WCVP — World Checklist of Vascular
-# Plants, a mesma base por trás do POWO) para o app do herbário conferir os
-# nomes científicos sem depender de internet.
+# WCVP — World Checklist of Vascular
 #
-# Rode este script uma vez antes de usar o app, e de novo sempre que quiser
-# atualizar a taxonomia (o Kew publica versões novas com frequência):
-#
-#   source("atualizar_wcvp.R")
-#
-# Para forçar uma versão nova, apague o arquivo wcvp.zip da pasta antes de rodar.
+# apagar o arquivo wcvp.zip da pasta antes de rodar, assim ele baixa um atualizado de novo
 # ==============================================================================
 
 library(readr)
@@ -231,7 +224,6 @@ consultar_wcvp <- function(nome) {
       status  = "aceito",
       nome    = aceito$nome[1],
       autor   = vazio_se_na(aceito$autor[1]),
-      # a coluna "familia" só existe em bases geradas pela versão nova do script
       familia = if ("familia" %in% names(aceito)) vazio_se_na(aceito$familia[1]) else ""
     ))
   }
@@ -290,70 +282,57 @@ ui <- fluidPage(
   
   sidebarLayout(
     sidebarPanel(
-      tabsetPanel(
-        id = "abas",
-        
-        # --- Coleta ---------------------------------------------------------
-        tabPanel(
-          "Coleta",
-          tags$br(),
-          textInput("barcode", "Número de tombo*", placeholder = tombo_exemplo),
-          textInput("collector", "Coletor(a)*"),
-          textInput("addcoll", "Coletores adicionais"),
-          textInput("number", "Número de coleta"),
-          dateInput("eventDate", "Data de coleta*", value = Sys.Date(),
-                    format = "dd/mm/yyyy", language = "pt-BR")
-        ),
-        
-        # --- Táxon e determinação -------------------------------------------
-        tabPanel(
-          "Táxon",
-          tags$br(),
-          textInput("scientificName", "Nome científico*",
-                    placeholder = "Cattleya walkeriana"),
-          textInput("detby", "Determinador(a)"),
-          tags$label("Data de determinação (pode ser parcial, ex.: só o ano)"),
-          fluidRow(
-            column(4, numericInput("detdd", "Dia", value = NA, min = 1, max = 31)),
-            column(4, numericInput("detmm", "Mês", value = NA, min = 1, max = 12)),
-            column(4, numericInput("detyy", "Ano", value = NA))
-          )
-        ),
-        
-        # --- Local ----------------------------------------------------------
-        tabPanel(
-          "Local",
-          tags$br(),
-          textInput("country", "País", value = "Brasil"),
-          textInput("majorarea", "Estado"),
-          textInput("minorarea", "Município"),
-          textInput("gazetteer", "Localidade"),
-          textAreaInput("locality_notes", "Observações da localidade", rows = 2),
-          textAreaInput("habitat", "Habitat / descrição do local", rows = 2),
-          numericInput("lat", "Latitude (decimal, negativa no hemisfério sul)", value = NA),
-          numericInput("long", "Longitude (decimal, negativa a oeste)", value = NA),
-          fluidRow(
-            column(6, textInput("llorig", "Origem das coordenadas", value = "SPSC")),
-            column(6, selectInput("lldatum", "Datum",
-                                  choices = c("WGS84", "SIRGAS2000", "SAD69",
-                                              "Córrego Alegre"),
-                                  selected = "WGS84"))
-          ),
-          numericInput("alt", "Altitude (m)", value = NA)
-        ),
-        
-        # --- Planta e controle ----------------------------------------------
-        tabPanel(
-          "Planta",
-          tags$br(),
-          textAreaInput("plant_description", "Descrição da planta", rows = 3,
-                        placeholder = "Hábito, altura, cor das flores, frutos..."),
-          textInput("vernacular", "Nome popular"),
-          selectizeInput("tag", "Situação do registro (tag)",
-                         choices = c("(em branco)" = "", "reg.ok"),
-                         options = list(create = TRUE))
-        )
+      # --- Coleta -------------------------------------------------------------
+      h4("Coleta"),
+      textInput("barcode", "Número de tombo*", placeholder = tombo_exemplo),
+      textInput("collector", "Coletor(a)*"),
+      textInput("addcoll", "Coletores adicionais"),
+      textInput("number", "Número de coleta"),
+      dateInput("eventDate", "Data de coleta*", value = Sys.Date(),
+                format = "dd/mm/yyyy", language = "pt-BR"),
+      
+      # --- Táxon e determinação -----------------------------------------------
+      tags$hr(),
+      h4("Táxon"),
+      textInput("scientificName", "Nome científico*",
+                placeholder = "Cattleya walkeriana"),
+      textInput("detby", "Determinador(a)"),
+      tags$label("Data de determinação (pode ser parcial, ex.: só o ano)"),
+      fluidRow(
+        column(4, numericInput("detdd", "Dia", value = NA, min = 1, max = 31)),
+        column(4, numericInput("detmm", "Mês", value = NA, min = 1, max = 12)),
+        column(4, numericInput("detyy", "Ano", value = NA))
       ),
+      
+      # --- Local --------------------------------------------------------------
+      tags$hr(),
+      h4("Local"),
+      textInput("country", "País", value = "Brasil"),
+      textInput("majorarea", "Estado"),
+      textInput("minorarea", "Município"),
+      textInput("gazetteer", "Localidade"),
+      textAreaInput("locality_notes", "Observações da localidade", rows = 2),
+      textAreaInput("habitat", "Habitat / descrição do local", rows = 2),
+      numericInput("lat", "Latitude (decimal, negativa no hemisfério sul)", value = NA),
+      numericInput("long", "Longitude (decimal, negativa a oeste)", value = NA),
+      fluidRow(
+        column(6, textInput("llorig", "Origem das coordenadas", value = "SPSC")),
+        column(6, selectInput("lldatum", "Datum",
+                              choices = c("WGS84", "SIRGAS2000", "SAD69",
+                                          "Córrego Alegre"),
+                              selected = "WGS84"))
+      ),
+      numericInput("alt", "Altitude (m)", value = NA),
+      
+      # --- Planta e controle --------------------------------------------------
+      tags$hr(),
+      h4("Planta"),
+      textAreaInput("plant_description", "Descrição da planta", rows = 3,
+                    placeholder = "Hábito, altura, cor das flores, frutos..."),
+      textInput("vernacular", "Nome popular"),
+      selectizeInput("tag", "Situação do registro (tag)",
+                     choices = c("(em branco)" = "", "reg.ok"),
+                     options = list(create = TRUE)),
       tags$hr(),
       actionButton("submit", "Cadastrar registro", class = "btn-primary"),
       tags$p(tags$small("* campos obrigatórios")),
@@ -677,7 +656,6 @@ server <- function(input, output, session) {
       updateTextAreaInput(session, "plant_description", value = "")
       updateTextInput(session, "vernacular", value = "")
       updateSelectizeInput(session, "tag", selected = "")
-      updateTabsetPanel(session, "abas", selected = "Coleta")
       
     }, error = function(e) {
       status_msg(paste0("Erro inesperado na etapa \"", etapa, "\": ",
@@ -695,26 +673,13 @@ server <- function(input, output, session) {
 shinyApp(ui, server)
 
 # ==============================================================================
-# Observações:
-# - O banco está no formato do BRAHMS (separador ";", UTF-8). O app preenche as
-#   35 colunas: tag, barcode, collector, addcoll, number, colldd/collmm/collyy,
-#   family, genus, sp1, author1, rank1, sp2, author2, plant description, detby,
-#   detdd/detmm/detyy, country, majorarea, minorarea, gazetteer, locality notes,
-#   habitat/site description, lat, ns, long, ew, llorig, lldatum, alt, altunit,
-#   vernacular. As outras 43 colunas do BRAHMS ficam em branco no registro novo.
-# - Cada cadastro acrescenta uma linha no fim do arquivo; as linhas antigas não
+# PROBLEMAS:
+# 1. Cada cadastro acrescenta uma linha no fim do arquivo; as linhas antigas não
 #   são reescritas.
-# - A conferência de nomes usa uma cópia local da WCVP (World Checklist of
-#   Vascular Plants, Kew), gerada pelo script atualizar_wcvp.R. Só passa nome
-#   idêntico a um nome aceito (pode ser só o gênero); sinônimos e nomes não
-#   encontrados bloqueiam o cadastro e mostram a sugestão no Status.
-# - A WCVP cobre só plantas vasculares. Briófitas, fungos, líquens e algas não
-#   estão na base e seriam recusados.
-# - Cada submissão cria uma branch e um PR separados, sempre a partir da branch
-#   principal. Enquanto um PR não for mergeado, o registro dele não aparece na
-#   principal: a checagem de tombo duplicado e a tabela de "últimos registros"
-#   só enxergam o que já foi mergeado.
-# - Ao final de cada cadastro o app descarta alterações não commitadas em
-#   arquivos do repositório. Faça commit das suas edições (inclusive deste
+# 2.cada envio cria uma branch nova e precisa de um pull request, por enquanto eles
+#   ainda precisam ser checados um a um no git, e isso geraria um trabalho maior,e 
+#   uma possível interferência, não testada ainda.
+# 3.Ao final de cada cadastro o app descarta alterações não commitadas em
+#   arquivos do repositório. Fazer commit das suas edições (inclusive deste
 #   script e da base do Kew) antes de usar o formulário.
 # ==============================================================================
